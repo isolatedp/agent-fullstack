@@ -1,0 +1,40 @@
+services:
+  agent-fullstack-frontend:
+    build:
+      context: .
+      dockerfile: agent-fullstack-frontend/docker/Dockerfile.dev
+    volumes:
+      - ./agent-fullstack-frontend/code:/app
+      - /app/node_modules
+    networks:
+      - agent-net
+
+  agent-fullstack-backend:
+    build:
+      context: .
+      dockerfile: agent-fullstack-backend/docker/Dockerfile.dev
+    volumes:
+      - ./agent-fullstack-backend:/app
+      - ./agent-fullstack-backend/docker/storage:/app/docker/storage
+    env_file:
+      - ./agent-fullstack-backend/code/.env
+    ports:
+      - "9000:9000"
+    networks:
+      - agent-net
+
+  agent-fullstack-nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./agent-fullstack-nginx/docker/nginx.conf.dev:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - agent-fullstack-frontend
+      - agent-fullstack-backend
+    networks:
+      - agent-net
+
+networks:
+  agent-net:
+    driver: bridge

@@ -1,0 +1,20 @@
+version: '3.8'
+services:
+  backend-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./storage:/app/storage
+      - ../code:/app/code
+    ports:
+      - "8080:8080"
+
+  backend-local-nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "80:80"
+    depends_on:
+      - backend-app
